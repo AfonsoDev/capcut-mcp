@@ -161,3 +161,7 @@ npm test                          # compila e roda os testes
 - Takes repetidos são comparados entre legendas. Uma repetição dentro de uma mesma legenda não é detectada.
 - Ao encolher uma legenda, o tempo de cada palavra (`words`) não é recalculado.
 - `adicionar_midia` aceita vídeo. Imagens ainda não.
+
+## Licença
+
+[MIT](LICENSE)
