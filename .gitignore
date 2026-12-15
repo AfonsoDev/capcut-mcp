@@ -1,0 +1,9 @@
+node_modules/
+dist/
+fixtures/**/Resources/
+*.mp4
+*.mov
+.DS_Store
+*.mp3
+PLANO-MCP-CAPCUT.md
+docs/PLANO.md

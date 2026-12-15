@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "capcut": {
+      "command": "node",
+      "args": ["/Users/afonsodev/code/capcut-mcp/dist/server.js"]
+    }
+  }
+}
