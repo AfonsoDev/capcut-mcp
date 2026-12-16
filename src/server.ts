@@ -9,6 +9,7 @@ import { applyMargin, describe, detectSilences, removeSilences } from "./silence
 import { describeTakes, findRepeatedTakes, removeRepeatedTakes } from "./takes.js";
 import { addMedia } from "./media.js";
 import { addMusic, duck, setVolume } from "./audio.js";
+import { installedVersion, TESTED_VERSION, warningsFor } from "./version.js";
 import { adjustCaptionTiming, describeCaptions, fixCaption, styleCaptions } from "./captions.js";
 
 const server = new McpServer({ name: "capcut", version: "0.1.0" });
@@ -17,10 +18,26 @@ const text = (value: unknown) => ({
   content: [{ type: "text" as const, text: typeof value === "string" ? value : JSON.stringify(value, null, 2) }],
 });
 
+/**
+ * Toda ferramenta passa por aqui: se o CapCut instalado (ou o que salvou o projeto) não for a versão testada,
+ * o resultado ganha um aviso no fim. Assim o aviso aparece em qualquer ferramenta, sem repetir código.
+ */
+const register = server.registerTool.bind(server);
+type Cb = (...a: unknown[]) => Promise<{ content: unknown[] }>;
+server.registerTool = ((name: string, config: { inputSchema?: unknown }, cb: Cb) =>
+  register(name, config as never, (async (...a: unknown[]) => {
+    const result = await cb(...a);
+    // sem inputSchema o SDK passa só o "extra"; com inputSchema, os argumentos vêm primeiro
+    const args = (config.inputSchema ? a[0] : undefined) as { projeto?: string } | undefined;
+    const avisos = await warningsFor(args?.projeto);
+    if (avisos.length) result.content.push({ type: "text", text: "⚠️ " + avisos.join("\n⚠️ ") });
+    return result;
+  }) as never)) as typeof server.registerTool;
+
 server.registerTool(
   "ping",
-  { description: "Testa se o MCP do CapCut está conectado. Retorna a pasta de projetos usada." },
-  async () => text(`pong — pasta de projetos: ${DRAFTS_DIR}`),
+  { description: "Testa se o MCP do CapCut está conectado. Retorna a pasta de projetos e a versão do CapCut." },
+  async () => text(`pong — pasta de projetos: ${DRAFTS_DIR}\nCapCut instalado: ${(await installedVersion()) ?? "não encontrado"} (testado na ${TESTED_VERSION})`),
 );
 
 server.registerTool(

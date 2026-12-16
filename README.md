@@ -139,6 +139,7 @@ Os takes repetidos dependem das **legendas automáticas do CapCut**: gere-as ant
 |---|---|---|
 | `CAPCUT_DRAFTS_DIR` | `~/Movies/CapCut/User Data/Projects/com.lveditor.draft` | Pasta dos projetos |
 | `CAPCUT_MCP_BACKUPS_DIR` | `~/Library/Application Support/capcut-mcp/backups` | Pasta dos backups |
+| `CAPCUT_APP` | `/Applications/CapCut.app` | App usado para ler a versão instalada |
 | `CAPCUT_FFMPEG` / `CAPCUT_FFPROBE` | `/opt/homebrew/bin/...`, `/usr/local/bin/...` ou o `PATH` | Caminho do ffmpeg/ffprobe |
 
 ## Desenvolvimento
@@ -148,11 +149,22 @@ sh scripts/gerar-video-teste.sh   # gera as mídias de teste em fixtures/media (
 npm test                          # compila e roda os testes
 ```
 
-- `src/`: servidor (`server.ts`) e módulos (`draft.ts` leitura/gravação, `edit.ts` edição, `silence.ts`, `captions.ts`, `audio.ts`, `takes.ts`, `media.ts`, `safety.ts`)
+- `src/`: servidor (`server.ts`) e módulos (`draft.ts` leitura/gravação, `edit.ts` edição, `silence.ts`, `captions.ts`, `audio.ts`, `takes.ts`, `media.ts`, `safety.ts`, `version.ts`)
 - `test/`: testes com `node --test`, sobre cópias temporárias dos fixtures
 - `fixtures/`: projetos reais do CapCut copiados antes e depois de cada operação feita à mão, usados para descobrir o formato
 - `templates/video.json`: modelo de clipe de vídeo copiado de uma importação feita pelo CapCut
 - [`docs/formato-draft.md`](docs/formato-draft.md): anotações do formato do draft (tempos, materiais, legendas, áudio, keyframes)
+
+## Versão do CapCut
+
+O MCP foi testado no CapCut 10.0.0. O `ping` mostra a versão instalada. Se o CapCut instalado, ou o que salvou o projeto, for de outra versão, toda ferramenta devolve um aviso (⚠️) junto do resultado. A edição continua funcionando, mas confira no CapCut e use `restaurar_backup` se algo abrir errado.
+
+Quando o CapCut atualizar:
+
+1. Rode `npm test`. Os testes usam os fixtures da versão antiga e mostram se o código ainda bate com eles.
+2. Num projeto de teste, faça uma edição de cada tipo com o MCP e abra no CapCut novo.
+3. Para gravar fixtures da versão nova, copie projetos antes e depois de cada operação feita à mão (zere `device_id` e `mac_address`, sem `draft.extra`) e compare os diffs com [`docs/formato-draft.md`](docs/formato-draft.md).
+4. Se tudo bater, atualize `TESTED_VERSION` em `src/version.ts`. O teste `versao.test.mjs` exige que os fixtures sejam dessa versão.
 
 ## Limitações
 
